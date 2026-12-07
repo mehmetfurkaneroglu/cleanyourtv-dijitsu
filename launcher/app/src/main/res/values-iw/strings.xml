@@ -202,4 +202,6 @@
     <string name="data_all">סך הכול</string>
     <string name="data_yesterday">אתמול</string>
     <string name="data_week">השבוע</string>
+    <string name="data_last_week">השבוע שעבר</string>
+    <string name="data_last_month">החודש שעבר</string>
 </resources>

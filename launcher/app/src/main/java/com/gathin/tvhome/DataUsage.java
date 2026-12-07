@@ -15,10 +15,10 @@ import java.util.function.Consumer;
 
 /**
  * The More menu's Internet row: the Wi-Fi and Ethernet bytes Android itself counts (NetworkStatsManager), for
- * today, yesterday, this week (from Monday), this month and everything Android still keeps, each in total and per app. Nothing is measured
- * here and nothing goes on the network; it reads the counters behind Settings' data usage screen. Needs usage
- * access, granted once with {@code appops set com.gathin.tvhome GET_USAGE_STATS allow}; without it {@link #read}
- * answers null.
+ * today, yesterday, this week (from Monday), last week, this month, last month and everything Android still
+ * keeps, each in total and per app. Nothing is measured here and nothing goes on the network; it reads the
+ * counters behind Settings' data usage screen. Needs usage access, granted once with
+ * {@code appops set com.gathin.tvhome GET_USAGE_STATS allow}; without it {@link #read} answers null.
  */
 final class DataUsage {
     private static final int[] TYPES = {ConnectivityManager.TYPE_WIFI, ConnectivityManager.TYPE_ETHERNET};
@@ -32,7 +32,9 @@ final class DataUsage {
     final Period today = new Period();
     final Period yesterday = new Period();
     final Period week = new Period();
+    final Period lastWeek = new Period();
     final Period month = new Period();
+    final Period lastMonth = new Period();
     final Period all = new Period();
 
     private DataUsage() {
@@ -72,14 +74,20 @@ final class DataUsage {
         c.setTimeInMillis(dayStart);
         c.add(Calendar.DAY_OF_MONTH, -((c.get(Calendar.DAY_OF_WEEK) + 5) % 7));   // back to Monday
         long weekStart = c.getTimeInMillis();
+        c.add(Calendar.DAY_OF_MONTH, -7);
+        long lastWeekStart = c.getTimeInMillis();
         c.setTimeInMillis(dayStart);
         c.set(Calendar.DAY_OF_MONTH, 1);
         long monthStart = c.getTimeInMillis();
+        c.add(Calendar.MONTH, -1);
+        long lastMonthStart = c.getTimeInMillis();
         DataUsage u = new DataUsage();
         fill(nsm, u.today, dayStart, now);
         fill(nsm, u.yesterday, yesterdayStart, dayStart);
         fill(nsm, u.week, weekStart, now);
+        fill(nsm, u.lastWeek, lastWeekStart, weekStart);
         fill(nsm, u.month, monthStart, now);
+        fill(nsm, u.lastMonth, lastMonthStart, monthStart);
         fill(nsm, u.all, 0, now);
         return u;
     }

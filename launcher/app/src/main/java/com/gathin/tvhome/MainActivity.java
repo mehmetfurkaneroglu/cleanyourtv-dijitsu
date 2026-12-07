@@ -3373,7 +3373,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /**
      * The More menu's Internet row: this month's Wi-Fi and Ethernet use as Android counts it (DataUsage); OK opens
-     * today, yesterday, this week, this month and all time, each with its apps. Hidden without usage access.
+     * today, yesterday, this and last week, this and last month, and all time, each with its apps. Hidden without
+     * usage access.
      */
     private void addDataUsageRow(LinearLayout rows, PopupWindow popup) {
         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
@@ -3404,14 +3405,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return null;
     }
 
-    /** Today, yesterday, this week, this month and all time; OK on one opens that stretch's apps (showDataUsageApps). */
+    /**
+     * Today, yesterday, this and last week, this and last month, and all time; OK on one opens that stretch's apps
+     * (showDataUsageApps).
+     */
     private void showDataUsageMenu(DataUsage usage) {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, Math.max(btnMore.getWidth(), (int) (240 * density)));
-        int[] titles = {R.string.data_today, R.string.data_yesterday, R.string.data_week, R.string.data_month,
-                R.string.data_all};
-        DataUsage.Period[] periods = {usage.today, usage.yesterday, usage.week, usage.month, usage.all};
+        int[] titles = {R.string.data_today, R.string.data_yesterday, R.string.data_week, R.string.data_last_week,
+                R.string.data_month, R.string.data_last_month, R.string.data_all};
+        DataUsage.Period[] periods = {usage.today, usage.yesterday, usage.week, usage.lastWeek, usage.month,
+                usage.lastMonth, usage.all};
         for (int i = 0; i < titles.length; i++) {
             int title = titles[i];
             DataUsage.Period period = periods[i];

@@ -212,4 +212,6 @@
     <string name="data_all" tools:ignore="MissingTranslation">All time</string>
     <string name="data_yesterday" tools:ignore="MissingTranslation">Yesterday</string>
     <string name="data_week" tools:ignore="MissingTranslation">This week</string>
+    <string name="data_last_week" tools:ignore="MissingTranslation">Last week</string>
+    <string name="data_last_month" tools:ignore="MissingTranslation">Last month</string>
 </resources>
