@@ -206,9 +206,10 @@
     <string name="data_this_month" tools:ignore="MissingTranslation">%1$s this month</string>
     <string name="data_today" tools:ignore="MissingTranslation">Today</string>
     <string name="data_month" tools:ignore="MissingTranslation">This month</string>
-    <string name="data_last_month" tools:ignore="MissingTranslation">Last month</string>
     <string name="data_removed" tools:ignore="MissingTranslation">Removed apps</string>
     <string name="data_hotspot" tools:ignore="MissingTranslation">Hotspot</string>
     <string name="data_system" tools:ignore="MissingTranslation">Android system</string>
     <string name="data_all" tools:ignore="MissingTranslation">All time</string>
+    <string name="data_yesterday" tools:ignore="MissingTranslation">Yesterday</string>
+    <string name="data_week" tools:ignore="MissingTranslation">This week</string>
 </resources>

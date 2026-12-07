@@ -196,9 +196,10 @@
     <string name="data_this_month">%1$s החודש</string>
     <string name="data_today">היום</string>
     <string name="data_month">החודש</string>
-    <string name="data_last_month">החודש שעבר</string>
     <string name="data_removed">אפליקציות שהוסרו</string>
     <string name="data_hotspot">נקודה חמה</string>
     <string name="data_system">מערכת Android</string>
     <string name="data_all">סך הכול</string>
+    <string name="data_yesterday">אתמול</string>
+    <string name="data_week">השבוע</string>
 </resources>

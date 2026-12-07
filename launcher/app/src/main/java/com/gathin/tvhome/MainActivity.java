@@ -3263,11 +3263,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         rows.getChildAt(best + 1).requestFocus();
     }
 
-    /** more_menu: Sleep (opens its own list), Program, and the Live TV at power-on, ADB and DNS switches, which stay open. */
+    /** more_menu: Internet (DataUsage), Sleep (opens its own list), Program, and the Live TV at power-on, ADB and DNS switches, which stay open. */
     private void showMoreMenu() {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         final PopupWindow popup = glassPopup(panel, Math.max(btnMore.getWidth(), (int) (240 * density)));
+        addDataUsageRow(rows, popup);
         if (sleepTimer != null && sleepTimer.available()) {
             int left = sleepTimer.remaining();
             addInputRow(rows, popup, R.drawable.ic_sleep, getString(R.string.sleep_timer), -1,
@@ -3323,11 +3324,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (DnsSwitch.toggle(this)) showDns.run();
         });
         addWithInfo(rows, dns, popup, () -> showInfo(R.string.dns, getString(R.string.dns_info, DnsSwitch.HOST)));
-        addDataUsageRow(rows, popup);
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max(popup.getWidth(), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
         dropIn(popup, panel, btnMore, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.END : Gravity.START);
-        rows.getChildAt(0).requestFocus();
+        // The Internet row on top shows once its counters are read, so the first row that is already visible
+        // takes the focus until then.
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            if (rows.getChildAt(i).getVisibility() == View.VISIBLE) {
+                rows.getChildAt(i).requestFocus();
+                break;
+            }
+        }
     }
 
     /**
@@ -3366,7 +3373,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /**
      * The More menu's Internet row: this month's Wi-Fi and Ethernet use as Android counts it (DataUsage); OK opens
-     * today, this month, last month and all time, each with its apps. Hidden without usage access.
+     * today, yesterday, this week, this month and all time, each with its apps. Hidden without usage access.
      */
     private void addDataUsageRow(LinearLayout rows, PopupWindow popup) {
         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
@@ -3377,7 +3384,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         DataUsage.read(this, usage -> {
             if (usage == null) return;
             setRowStatus(row, getString(R.string.data_this_month, bytes(usage.month.total)), false);
+            View focused = rows.findFocus();
             row.setVisibility(View.VISIBLE);
+            // Still on the row the menu opened on: the Internet row, now on top, takes over.
+            if (focused == null || focused == firstVisibleAfter(rows, row)) row.requestFocus();
             row.setOnClickListener(v -> {
                 popup.dismiss();
                 root.post(() -> showDataUsageMenu(usage));
@@ -3385,13 +3395,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
     }
 
-    /** Today, this month, last month and all time; OK on one opens that stretch's apps (showDataUsageApps). */
+    /** The first visible row below {@code row}, or null. */
+    private static View firstVisibleAfter(LinearLayout rows, View row) {
+        for (int i = rows.indexOfChild(row) + 1; i < rows.getChildCount(); i++) {
+            View v = rows.getChildAt(i);
+            if (v.getVisibility() == View.VISIBLE) return v instanceof LinearLayout && !v.isFocusable() ? v.findFocus() : v;
+        }
+        return null;
+    }
+
+    /** Today, yesterday, this week, this month and all time; OK on one opens that stretch's apps (showDataUsageApps). */
     private void showDataUsageMenu(DataUsage usage) {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, Math.max(btnMore.getWidth(), (int) (240 * density)));
-        int[] titles = {R.string.data_today, R.string.data_month, R.string.data_last_month, R.string.data_all};
-        DataUsage.Period[] periods = {usage.today, usage.month, usage.lastMonth, usage.all};
+        int[] titles = {R.string.data_today, R.string.data_yesterday, R.string.data_week, R.string.data_month,
+                R.string.data_all};
+        DataUsage.Period[] periods = {usage.today, usage.yesterday, usage.week, usage.month, usage.all};
         for (int i = 0; i < titles.length; i++) {
             int title = titles[i];
             DataUsage.Period period = periods[i];
